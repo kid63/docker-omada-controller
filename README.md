@@ -165,7 +165,7 @@ These are builds with the standard OpenJDK JVM.
 
 | Tag(s) | Major.Minor Release | Current Version |
 | :----- | ------------------- | --------------- |
-| `6`, `6.3` | `6.3.x` | `6.3.0.111` |
+| `6`, `6.3` | `6.3.x` | `6.3.0.112` |
 | `6.2` | `6.2.x` | `6.2.14.11` |
 
 #### OpenJ9
@@ -177,7 +177,7 @@ These are builds with [OpenJ9](https://eclipse.dev/openj9/); an alternative to t
 
 | Tag(s) | Major.Minor Release | Current Version |
 | :----- | ------------------- | --------------- |
-| `6-openj9`, `6.3-openj9`, `6.3.0.111-openj9` | `6.3.x` | `6.3.0.111` |
+| `6-openj9`, `6.3-openj9`, `6.3.0.112-openj9` | `6.3.x` | `6.3.0.112` |
 | `6.2-openj9`, `6.2.14.11-openj9` | `6.2.x` | `6.2.14.11` |
 
 ### Explicit Architecture Tags
@@ -186,7 +186,7 @@ If for some reason you can't use the multi-arch tags, there are explicitly tagge
 
 ### Explicit Version Tags
 
-If you need a specific version of the controller, starting with 5.13 and 5.14, there are explicitly tagged images with the exact version (i.e. - `6.3.0.111`) in the tag name. Check [Docker Hub](https://hub.docker.com/r/mbentley/omada-controller/tags) for the full list of tags.
+If you need a specific version of the controller, starting with 5.13 and 5.14, there are explicitly tagged images with the exact version (i.e. - `6.3.0.112`) in the tag name. Check [Docker Hub](https://hub.docker.com/r/mbentley/omada-controller/tags) for the full list of tags.
 
 ### Tags for Beta/Testing
 
@@ -194,8 +194,8 @@ These are multi-arch tags. For the full tag listings, see the Docker Hub tags ab
 
 | Tag(s) | Major.Minor Release | Current Version |
 | :----- | ------------------- | --------------- |
-| `beta`, `beta-6.4`, `beta-6.4.0.33` | `6.4.x` Beta | `6.4.0.33` |
-| `beta-openj9`, `beta-6.4-openj9`, `beta-6.4.0.33-openj9` | `6.4.x` Beta w/OpenJ9 | `6.4.0.33` |
+| `beta`, `beta-6.4`, `beta-6.4.0.41` | `6.4.x` Beta | `6.4.0.41` |
+| `beta-openj9`, `beta-6.4-openj9`, `beta-6.4.0.41-openj9` | `6.4.x` Beta w/OpenJ9 | `6.4.0.41` |
 
 > [!IMPORTANT]
 > Upgrading to 6.4 has additional requirements; see [6.4 - Upgrade Requirements](#64---upgrade-requirements) before upgrading.
@@ -303,7 +303,7 @@ There are some differences between the build steps for `amd64`, `arm64`, and `ar
   ```bash
   docker build \
     --build-arg BASE=mbentley/ubuntu:24.04 \
-    --build-arg INSTALL_VER="6.3.0.111" \
+    --build-arg INSTALL_VER="6.3.0.112" \
     --build-arg ARCH="amd64" \
     -f Dockerfile \
     -t mbentley/omada-controller:6.3-amd64 .
@@ -316,7 +316,7 @@ There are some differences between the build steps for `amd64`, `arm64`, and `ar
   ```bash
   docker build \
     --build-arg BASE=mbentley/ubuntu:24.04 \
-    --build-arg INSTALL_VER="6.3.0.111" \
+    --build-arg INSTALL_VER="6.3.0.112" \
     --build-arg ARCH="arm64" \
     -f Dockerfile \
     -t mbentley/omada-controller:6.3-arm64 .
@@ -528,11 +528,11 @@ While MongoDB is fairly robust, the persistent data can become corrupt if a clea
 > [!WARNING]
 > **Deprecation and Removal Notice** - armv7l images will no longer be available starting with the v5.15.20 and later versions. See [this issue](https://github.com/mbentley/docker-omada-controller/issues/542) describing the change. The last version that will be available for `armv7l` is `5.15.8.2`.
 >
-> Do not run the Omada Controller on your `armv7l`/`armhf` (32 bit arm) based operating system! If you're running as Raspberry Pi 3, 4, Pi Zero 2W, you should [run a 64 bit operating system](https://www.raspberrypi.com/news/raspberry-pi-os-64-bit/) so you can use the `arm64` image which is supported. At any time, TP-Link can break compatibility with 32 bit arm and there will be no upgrade path forward! You have been warned!
+> Do not run the Omada Controller on your `armv7l`/`armhf` (32 bit arm) based operating system! If you're running a Raspberry Pi 3, 4, or Pi Zero 2W, you should [run a 64 bit operating system](https://www.raspberrypi.com/news/raspberry-pi-os-64-bit/) so you can use the `arm64` image which is supported. Note that these boards do not support armv8.2-a so running v6 of the controller requires running MongoDB externally; see [Your system does not support AVX or armv8.2-a](#your-system-does-not-support-avx-or-armv82-a). At any time, TP-Link can break compatibility with 32 bit arm and there will be no upgrade path forward! You have been warned!
 
 ##### Unsupported Base Image for `armv7l`
 
-All `armv7l` images are based on Ubuntu 16.04 due to the lack of packaging for MongoDB in newer Ubuntu releases. Ubuntu 16.04 is end of general support so security patches aren't regularly being released. I would highly recommend not using the `armv7l` images unless you have no other alternative and accept the security risk. If you are running a Raspberry Pi, I might suggest looking into running an `arm64` based operating system if your system supports it (the [Raspberry Pi 3 and above do](https://www.raspberrypi.com/news/raspberry-pi-os-64-bit/))
+All `armv7l` images are based on Ubuntu 16.04 due to the lack of packaging for MongoDB in newer Ubuntu releases. Ubuntu 16.04 is end of general support so security patches aren't regularly being released. I would highly recommend not using the `armv7l` images unless you have no other alternative and accept the security risk. If you are running a Raspberry Pi, I might suggest looking into running an `arm64` based operating system if your system supports it (the [Raspberry Pi 3 and above do](https://www.raspberrypi.com/news/raspberry-pi-os-64-bit/)). Only the Raspberry Pi 5 can run the v6 controller image as-is; older models require running MongoDB externally (see [Your system does not support AVX or armv8.2-a](#your-system-does-not-support-avx-or-armv82-a)).
 
 ##### Unsupported MongoDB
 
@@ -588,7 +588,7 @@ The following environment variables result in approximately 1–1.3 GB RSS in pr
 
 ```yaml
 # Image tag: mbentley/omada-controller:6.3-openj9
-# (or a pinned version such as 6.3.0.111-openj9)
+# (or a pinned version such as 6.3.0.112-openj9)
 
 JAVA_MAX_HEAP_SIZE: "512m"
 JAVA_MIN_HEAP_SIZE: "128m"
@@ -685,6 +685,11 @@ In order to run v6 Omada Controller using the images I publish, you will need to
 
 > [!TIP]
 > **Proxmox users**: if your host's CPU supports AVX, you may need to select a new virtual CPU model that exposes the instruction set to the underlying VM. Please see [this post](https://forum.proxmox.com/threads/cpu-with-avx-support.146138/post-716615) on the Proxmox forum.
+
+> [!TIP]
+> **Raspberry Pi users**: the Raspberry Pi 5 (Cortex-A76) supports armv8.2-a and can run the v6 controller image as-is. The Raspberry Pi 3, 4, and Pi Zero 2W are armv8.0-a and require running MongoDB externally.
+>
+> **Raspberry Pi 4 users**: [`ghcr.io/bassdr/mongodb-rpi4`](https://github.com/bassdr/mongodb-rpi4) is a community-maintained MongoDB 8.0 image built for the Pi 4's Cortex-A72, which can take the place of `mongo:8` in the [external MongoDB fresh install compose files](./external_mongodb). It ships the legacy `mongo` shell instead of `mongosh`, so change the healthcheck to `["CMD", "mongo", "--quiet", "--norc", "--eval", "db.adminCommand('ping').ok"]`. It has been used to run the 6.3 controller on a Pi 4, including restoring a 5.15 backup. If you are coming from a v5 controller, take a backup from the v5 controller and restore it to a fresh install; the [Migration from All in One](./external_mongodb#migration-from-all-in-one) instructions reuse your existing MongoDB 3.6 data and are not compatible with this image.
 
 #### Clean Installs
 
