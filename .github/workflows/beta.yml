@@ -45,6 +45,6 @@ jobs:
           push: true
           platforms: linux/amd64,linux/arm64
           build-args: |
-            INSTALL_VER=beta
+            INSTALL_VER=beta-6.4.0.51
           tags: |
             ghcr.io/kid63/docker-omada-controller:beta-latest
