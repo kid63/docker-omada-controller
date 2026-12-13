@@ -3,7 +3,7 @@ name: Build and publish Omada ARM64 image
 on:
   push:
     branches:
-      - beta-secfix
+      - release-secfix
 
   workflow_dispatch:
 
@@ -38,7 +38,7 @@ jobs:
           no-cache: true
           push: true
           build-args: |
-            INSTALL_VER=beta
+            INSTALL_VER=release
             ARCH=arm64
           tags: |
-            ghcr.io/kid63/docker-omada-controller:beta-latest
+            ghcr.io/kid63/docker-omada-controller:release-latest
