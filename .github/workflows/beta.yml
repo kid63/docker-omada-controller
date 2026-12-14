@@ -1,4 +1,4 @@
-name: Build and publish Omada ARM64 image
+name: Build and publish Omada Beta ARM64 image
 
 on:
   push:
