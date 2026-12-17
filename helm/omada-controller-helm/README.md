@@ -14,6 +14,8 @@ The Helm chart releases do not correspond to the controller version so below is 
 
 | Controller Version | Chart Version | Change Notes |
 | ------------------ | ------------- | :------------ |
+| `6.4.0.53`         | `1.9.0`       | Update to version 6.4.0.53; **breaking**: requires upgrading from 6.3 and an external MongoDB 4.0 or newer - see [6.4 - Upgrade Requirements](https://github.com/mbentley/docker-omada-controller#64---upgrade-requirements) |
+| `6.3.0.112`        | `1.8.0`       | Add optional `config.radius` to expose the built-in RADIUS server's authentication and accounting ports (UDP, disabled by default) |
 | `6.3.0.112`        | `1.7.1`       | Update to version 6.3.0.112 |
 | `6.3.0.111`        | `1.7.0`       | Add ability to customize pod- and container-level `securityContext`; user values are merged over the `config.rootless` defaults |
 | `6.3.0.111`        | `1.6.0`       | Support 6.4 (beta): `upgradeHttps` now defaults to empty so the image picks the version-appropriate upgrade port (8043 for < 6.4, `upgradeEsHttps` for >= 6.4); probes use `/api/info` as `/login` returns 404 in 6.4 |
@@ -108,6 +110,9 @@ The following table lists the configurable parameters of the Omada Controller ch
 | `config.ports.rtty` | RTTY connection port | `29816` |
 | `config.ports.deviceMonitor` | Device monitoring port (Omada 6+) | `29817` |
 | `config.webConfigOverride` | Force re-read of port configuration from properties on startup | `false` |
+| `config.radius.enabled` | Expose the built-in RADIUS server's authentication and accounting ports (UDP) on the Service and container | `false` |
+| `config.radius.authPort` | RADIUS authentication port; must match the port set in the controller web UI | `1812` |
+| `config.radius.acctPort` | RADIUS accounting port; must match the port set in the controller web UI | `1813` |
 | `config.rootless` | Run controller in rootless mode | `true` |
 | `config.showMongoDBLogs` | Display MongoDB logs (auto-disabled with external MongoDB) | `false` |
 | `config.showServerLogs` | Display server logs in container output | `true` |
@@ -242,6 +247,9 @@ ingress:
 
 ### Installation with External MongoDB
 
+> [!IMPORTANT]
+> Omada Controller 6.4 (chart `1.9.0` and newer) requires MongoDB 4.0 or newer; MongoDB 3.x is no longer supported. If your external MongoDB is still on 3.x, upgrade it before upgrading the chart or stay on chart `1.8.0` (6.3). See [6.4 - Upgrade Requirements](https://github.com/mbentley/docker-omada-controller#64---upgrade-requirements) for details.
+
 ```yaml
 config:
   externalMongoDBUrl: "mongodb://user:password@mongodb.example.com:27017/omada"
@@ -335,8 +343,8 @@ persistence:
 
 The Omada Controller requires several ports to be accessible for proper operation:
 
-- **8043/TCP** - HTTPS management portal and Device Firmware Upgrades (primary interface)
-- **8044/TCP** - HTTPS firmware upgrades for ES series devices (Omada 6.3+)
+- **8043/TCP** - HTTPS management portal (primary interface); also device firmware upgrades before Omada 6.4
+- **8044/TCP** - HTTPS device firmware upgrades (Omada 6.4+; ES series devices only in 6.3)
 - **8088/TCP** - HTTP management portal
 - **8843/TCP** - HTTPS captive portal
 - **27001/UDP** - Omada app discovery
