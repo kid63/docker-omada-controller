@@ -65,23 +65,23 @@ RUN set -eux; \
 
 # update Tomcat
 # ensure minimum Tomcat version
-ARG TOMCAT_VER="10.1.59"
-RUN set -eux; \
-    cd /opt/tplink/EAPController/lib; \
-    CURRENT_VER="$(basename "$(ls tomcat-embed-core-*.jar | head -n1)" .jar | sed 's/^tomcat-embed-core-//')"; \
-    if [ "$(printf '%s\n%s\n' "${TOMCAT_VER}" "${CURRENT_VER}" | sort -V | tail -n1)" = "${CURRENT_VER}" ]; then \
-        echo "Tomcat ${CURRENT_VER} is already >= ${TOMCAT_VER}; keeping upstream version"; \
-    else \
-        rm -f tomcat-embed-core-*.jar \
-              tomcat-embed-el-*.jar \
-              tomcat-embed-jasper-*.jar \
-              tomcat-embed-websocket-*.jar \
-              tomcat-annotations-api-*.jar; \
-        for artifact in tomcat-embed-core tomcat-embed-el tomcat-embed-jasper tomcat-embed-websocket; do \
-            wget -nv "https://repo1.maven.org/maven2/org/apache/tomcat/embed/${artifact}/${TOMCAT_VER}/${artifact}-${TOMCAT_VER}.jar"; \
-        done; \
-        wget -nv "https://repo1.maven.org/maven2/org/apache/tomcat/tomcat-annotations-api/${TOMCAT_VER}/tomcat-annotations-api-${TOMCAT_VER}.jar"; \
-    fi
+#ARG TOMCAT_VER="10.1.59"
+#RUN set -eux; \
+#    cd /opt/tplink/EAPController/lib; \
+#    CURRENT_VER="$(basename "$(ls tomcat-embed-core-*.jar | head -n1)" .jar | sed 's/^tomcat-embed-core-//')"; \
+#    if [ "$(printf '%s\n%s\n' "${TOMCAT_VER}" "${CURRENT_VER}" | sort -V | tail -n1)" = "${CURRENT_VER}" ]; then \
+#        echo "Tomcat ${CURRENT_VER} is already >= ${TOMCAT_VER}; keeping upstream version"; \
+#    else \
+#        rm -f tomcat-embed-core-*.jar \
+#              tomcat-embed-el-*.jar \
+#              tomcat-embed-jasper-*.jar \
+#              tomcat-embed-websocket-*.jar \
+#              tomcat-annotations-api-*.jar; \
+#        for artifact in tomcat-embed-core tomcat-embed-el tomcat-embed-jasper tomcat-embed-websocket; do \
+#            wget -nv "https://repo1.maven.org/maven2/org/apache/tomcat/embed/${artifact}/${TOMCAT_VER}/${artifact}-${TOMCAT_VER}.jar"; \
+#        done; \
+#        wget -nv "https://repo1.maven.org/maven2/org/apache/tomcat/tomcat-annotations-api/${TOMCAT_VER}/tomcat-annotations-api-${TOMCAT_VER}.jar"; \
+#    fi
 
 # update Netty libraries
 # ensure minimum Netty version
@@ -109,16 +109,12 @@ RUN set -eux; \
         jackson-annotations \
         jackson-core \
         jackson-databind \
-        jackson-dataformat-xml \
         jackson-dataformat-yaml \
-        jackson-datatype-jdk8 \
-        jackson-datatype-jsr310 \
-        jackson-module-parameter-names; do \
+        jackson-datatype-jsr310; do \
         case "${artifact}" in \
             jackson-annotations|jackson-core|jackson-databind) group="core" ;; \
             jackson-dataformat-*) group="dataformat" ;; \
             jackson-datatype-*) group="datatype" ;; \
-            jackson-module-*) group="module" ;; \
         esac; \
         CURRENT_VER="$(basename "$(ls ${artifact}-*.jar | head -n1)" .jar | sed "s/^${artifact}-//")"; \
         if [ "$(printf '%s\n%s\n' "${JACKSON_VER}" "${CURRENT_VER}" | sort -V | tail -n1)" = "${CURRENT_VER}" ]; then \
@@ -142,23 +138,23 @@ RUN set -eux; \
     fi
 
 # update Micrometer
-ARG MICROMETER_VER="1.15.12"
-RUN set -eux; \
-    cd /opt/tplink/EAPController/lib; \
-    for artifact in \
-        micrometer-commons \
-        micrometer-core \
-        micrometer-jakarta9 \
-        micrometer-observation \
-        micrometer-registry-prometheus; do \
-        CURRENT_VER="$(basename "$(ls ${artifact}-*.jar | head -n1)" .jar | sed "s/^${artifact}-//")"; \
-        if [ "$(printf '%s\n%s\n' "${MICROMETER_VER}" "${CURRENT_VER}" | sort -V | tail -n1)" = "${CURRENT_VER}" ]; then \
-            echo "${artifact} ${CURRENT_VER} is already >= ${MICROMETER_VER}; keeping upstream version"; \
-        else \
-            rm -f "${artifact}-"*.jar; \
-            wget -nv "https://repo1.maven.org/maven2/io/micrometer/${artifact}/${MICROMETER_VER}/${artifact}-${MICROMETER_VER}.jar"; \
-        fi; \
-    done
+#ARG MICROMETER_VER="1.15.12"
+#RUN set -eux; \
+#    cd /opt/tplink/EAPController/lib; \
+#    for artifact in \
+#        micrometer-commons \
+#        micrometer-core \
+#        micrometer-jakarta9 \
+#        micrometer-observation \
+#        micrometer-registry-prometheus; do \
+#        CURRENT_VER="$(basename "$(ls ${artifact}-*.jar | head -n1)" .jar | sed "s/^${artifact}-//")"; \
+#        if [ "$(printf '%s\n%s\n' "${MICROMETER_VER}" "${CURRENT_VER}" | sort -V | tail -n1)" = "${CURRENT_VER}" ]; then \
+#            echo "${artifact} ${CURRENT_VER} is already >= ${MICROMETER_VER}; keeping upstream version"; \
+#        else \
+#            rm -f "${artifact}-"*.jar; \
+#            wget -nv "https://repo1.maven.org/maven2/io/micrometer/${artifact}/${MICROMETER_VER}/${artifact}-${MICROMETER_VER}.jar"; \
+#        fi; \
+#    done
 
 # update Apache HttpCore 5
 ARG HTTPCORE_VER="5.4.3"
@@ -186,7 +182,6 @@ RUN set -eux; \
         spring-context-support \
         spring-core \
         spring-expression \
-        spring-jcl \
         spring-messaging \
         spring-tx \
         spring-web \
@@ -226,29 +221,29 @@ RUN set -eux; \
     fi
 
 # update Spring Boot
-ARG SPRING_BOOT_VER="3.5.15"
-RUN set -eux; \
-    cd /opt/tplink/EAPController/lib; \
-    for artifact in \
-        spring-boot \
-        spring-boot-actuator \
-        spring-boot-actuator-autoconfigure \
-        spring-boot-autoconfigure \
-        spring-boot-configuration-processor \
-        spring-boot-loader \
-        spring-boot-starter \
-        spring-boot-starter-actuator \
-        spring-boot-starter-aop \
-        spring-boot-starter-data-mongodb \
-        spring-boot-starter-freemarker \
-        spring-boot-starter-json \
-        spring-boot-starter-log4j2 \
-        spring-boot-starter-quartz \
-        spring-boot-starter-tomcat \
-        spring-boot-starter-web; do \
-        rm -f "${artifact}-"*.jar; \
-        wget -nv "https://repo1.maven.org/maven2/org/springframework/boot/${artifact}/${SPRING_BOOT_VER}/${artifact}-${SPRING_BOOT_VER}.jar"; \
-    done
+#ARG SPRING_BOOT_VER="3.5.15"
+#RUN set -eux; \
+#    cd /opt/tplink/EAPController/lib; \
+#    for artifact in \
+#        spring-boot \
+#        spring-boot-actuator \
+#        spring-boot-actuator-autoconfigure \
+#        spring-boot-autoconfigure \
+#        spring-boot-configuration-processor \
+#        spring-boot-loader \
+#        spring-boot-starter \
+#        spring-boot-starter-actuator \
+#        spring-boot-starter-aop \
+#        spring-boot-starter-data-mongodb \
+#        spring-boot-starter-freemarker \
+#        spring-boot-starter-json \
+#        spring-boot-starter-log4j2 \
+#        spring-boot-starter-quartz \
+#        spring-boot-starter-tomcat \
+#        spring-boot-starter-web; do \
+#        rm -f "${artifact}-"*.jar; \
+#        wget -nv "https://repo1.maven.org/maven2/org/springframework/boot/${artifact}/${SPRING_BOOT_VER}/${artifact}-${SPRING_BOOT_VER}.jar"; \
+#    done
 
 # update Log4j2
 ARG LOG4J_VER="2.25.5"
