@@ -1,26 +1,42 @@
+# syntax=docker/dockerfile:1
+
 # rebased/repackaged base image that only updates existing packages
 ARG BASE=mbentley/ubuntu:24.04
+
+# install version (major.minor or full version); OMADA_URL set in install-omada.sh
+ARG INSTALL_VER="6.4.0.53"
+
+# download and extract omada controller; the package isn't arch specific so this runs on the build platform
+FROM --platform=$BUILDPLATFORM mbentley/ubuntu:24.04 AS omada
+ARG INSTALL_VER
+ARG NO_MONGODB=false
+RUN --mount=type=bind,source=install-omada.sh,target=/install-omada.sh \
+  /install-omada.sh
+
 FROM ${BASE}
 LABEL maintainer="Matt Bentley <mbentley@mbentley.net>"
 LABEL org.opencontainers.image.source="https://github.com/kid63/docker-omada-controller"
 
-COPY healthcheck.sh install.sh /
-
 # valid values: amd64 (default) | arm64 | armv7l (deprecated)
 ARG TARGETARCH
 ARG ARCH=${TARGETARCH}
-
-# install version (major.minor or full version); OMADA_URL set in install.sh
-ARG INSTALL_VER="6.4.0.53"
-LABEL org.opencontainers.image.version="${INSTALL_VER}"
 ARG NO_MONGODB=false
 
 # optional cache busting build arg (value is not actually used anywhere)
 ARG MONGODB_VER
 
-# install omada controller (instructions taken from install.sh)
-RUN /install.sh &&\
-  rm /install.sh
+# install dependencies; packages are selected based on the major.minor version from the omada stage
+RUN --mount=type=bind,source=install-deps.sh,target=/install-deps.sh \
+  --mount=type=bind,from=omada,source=/omada-major-minor-ver.txt,target=/omada-major-minor-ver.txt \
+  /install-deps.sh
+
+# copy all of /opt so the parent directories come from the stage too (keeps the layer reproducible)
+COPY --link --from=omada /opt /opt
+COPY --link healthcheck.sh /healthcheck.sh
+COPY --link entrypoint-unified.sh /entrypoint.sh
+
+ARG INSTALL_VER
+LABEL org.opencontainers.image.version="${INSTALL_VER}"
 
 # update Bouncy Castle libraries
 # ensure minimum Bouncy Castle version
@@ -265,8 +281,6 @@ RUN set -eux; \
     cd /opt/tplink/EAPController/lib; \
     rm -f httpclient5-*.jar; \
     wget -nv "https://repo1.maven.org/maven2/org/apache/httpcomponents/client5/httpclient5/${HTTPCLIENT5_VER}/httpclient5-${HTTPCLIENT5_VER}.jar"
-
-COPY entrypoint-unified.sh /entrypoint.sh
 
 WORKDIR /opt/tplink/EAPController/lib
 EXPOSE 8044 8088 8043 8843 19810/udp 27001/udp 29810/udp 29811 29812 29813 29814 29815 29816 29817
