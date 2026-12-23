@@ -6,13 +6,20 @@ on:
       - beta-secfix
 
   workflow_dispatch:
+    inputs:
+      test_2604:
+        description: Build only the Ubuntu 26.04 test image
+        type: boolean
+        default: false
 
 env:
   REGISTRY: ghcr.io
 
 jobs:
   build:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ (inputs.test_2604 || startsWith(github.event.head_commit.message, '[omada-26.04]')) && 'ubuntu-26.04-arm' || 'ubuntu-24.04-arm' }}
+    env:
+      TEST_2604: ${{ (inputs.test_2604 || startsWith(github.event.head_commit.message, '[omada-26.04]')) }}
 
     permissions:
       contents: read
@@ -21,6 +28,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      - name: Prepare Ubuntu 26.04 build and runtime stages
+        if: env.TEST_2604 == 'true'
+        run: |
+          sed 's|mbentley/ubuntu:24.04|ubuntu:26.04|g' Dockerfile > Dockerfile.2604
+          test "$(grep -c 'ubuntu:26.04' Dockerfile.2604)" -eq 2
 
       - name: Log in to GHCR
         uses: docker/login-action@v4
@@ -39,7 +52,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ./Dockerfile
+          file: ${{ env.TEST_2604 == 'true' && './Dockerfile.2604' || './Dockerfile' }}
           pull: true
           no-cache: true
           push: true
@@ -47,4 +60,4 @@ jobs:
           build-args: |
             INSTALL_VER=beta-6.4.0.53
           tags: |
-            ghcr.io/kid63/docker-omada-controller:beta-latest
+            ghcr.io/kid63/docker-omada-controller:${{ env.TEST_2604 == 'true' && '26.04' || 'beta-latest' }}
