@@ -34,6 +34,11 @@ jobs:
         run: |
           sed 's|mbentley/ubuntu:24.04|ubuntu:26.04|g' Dockerfile > Dockerfile.2604
           test "$(grep -c 'ubuntu:26.04' Dockerfile.2604)" -eq 2
+          # Resolute's MongoDB 8.0 ARM64 index lacks mongodb-org-server.
+          sed -i -E 's|https://repo.mongodb.org/apt/ubuntu .*/mongodb-org/8.0 multiverse|https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse|' install-deps.sh
+          grep -q 'noble/mongodb-org/8.0' install-deps.sh
+          echo >> Dockerfile.2604
+          echo 'RUN mongod --version && java -version' >> Dockerfile.2604
 
       - name: Log in to GHCR
         uses: docker/login-action@v4
