@@ -1,0 +1,30 @@
+# Standalone Omada 6.4 beta test. In Dockhand, keep Git auto-deploy disabled.
+# HTTPS management only. No host networking, discovery or adoption ports.
+services:
+  omada-2604:
+    image: ghcr.io/kid63/docker-omada-controller:26.04
+    container_name: omada-2604
+    restart: unless-stopped
+    stop_grace_period: 60s
+    ulimits:
+      nofile:
+        soft: 4096
+        hard: 8192
+    labels:
+      dockhand.update: "false"
+    ports:
+      - "18043:18043/tcp"
+    environment:
+      TZ: Europe/Berlin
+      PUID: "508"
+      PGID: "508"
+      MANAGE_HTTPS_PORT: "18043"
+      SHOW_SERVER_LOGS: "true"
+      SHOW_MONGODB_LOGS: "false"
+    volumes:
+      - omada-2604-data:/opt/tplink/EAPController/data
+      - omada-2604-logs:/opt/tplink/EAPController/logs
+
+volumes:
+  omada-2604-data:
+  omada-2604-logs:
