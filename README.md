@@ -311,7 +311,7 @@ There are some differences between the build steps for `amd64`, `arm64`, and `ar
 
   ```bash
   docker build \
-    --build-arg BASE=mbentley/ubuntu:24.04 \
+    --build-arg BASE=mbentley/ubuntu:26.04 \
     --build-arg INSTALL_VER="6.4.0.53" \
     --build-arg ARCH="amd64" \
     -f Dockerfile \
@@ -324,7 +324,7 @@ There are some differences between the build steps for `amd64`, `arm64`, and `ar
 
   ```bash
   docker build \
-    --build-arg BASE=mbentley/ubuntu:24.04 \
+    --build-arg BASE=mbentley/ubuntu:26.04 \
     --build-arg INSTALL_VER="6.4.0.53" \
     --build-arg ARCH="arm64" \
     -f Dockerfile \

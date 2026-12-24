@@ -44,6 +44,4 @@ jobs:
           no-cache: true
           push: true
           platforms: linux/amd64,linux/arm64
-          tags: |
-            ghcr.io/kid63/docker-omada-controller:beta-latest
-            ghcr.io/kid63/docker-omada-controller:26.04
+          tags: ghcr.io/kid63/docker-omada-controller:beta
