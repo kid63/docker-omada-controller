@@ -11,7 +11,7 @@ services:
         soft: 4096
         hard: 8192
     labels:
-      dockhand.update: "false"
+      dockhand.update: "true"
     network_mode: host
     environment:
       TZ: Europe/Berlin
