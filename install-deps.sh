@@ -65,7 +65,12 @@ case "${NO_MONGODB}" in
             wget -q -O - https://www.mongodb.org/static/pgp/server-8.0.asc | gpg -o /etc/apt/keyrings/mongodb-server-8.0.gpg --dearmor
 
             # add repo
-            echo "deb [arch=${ARCH} signed-by=/etc/apt/keyrings/mongodb-server-8.0.gpg] https://repo.mongodb.org/apt/ubuntu $(eval "$(grep '^VERSION_CODENAME=' /etc/os-release)"; echo "${VERSION_CODENAME}")/mongodb-org/8.0 multiverse" | tee /etc/apt/sources.list.d/mongodb-org-8.0.list
+            mongo_suite="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+            # Resolute lacks mongodb-org-server for ARM64 in the MongoDB 8.0 repository.
+            if [ "$mongo_suite" = resolute ]; then
+              mongo_suite=noble
+            fi
+            echo "deb [arch=${ARCH} signed-by=/etc/apt/keyrings/mongodb-server-8.0.gpg] https://repo.mongodb.org/apt/ubuntu ${mongo_suite}/mongodb-org/8.0 multiverse" | tee /etc/apt/sources.list.d/mongodb-org-8.0.list
 
             # update apt sources
             apt-get update

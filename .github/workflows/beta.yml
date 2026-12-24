@@ -17,9 +17,16 @@ env:
 
 jobs:
   build:
-    runs-on: ${{ (inputs.test_2604 || startsWith(github.event.head_commit.message, '[omada-26.04]')) && 'ubuntu-26.04-arm' || 'ubuntu-24.04-arm' }}
-    env:
-      TEST_2604: ${{ (inputs.test_2604 || startsWith(github.event.head_commit.message, '[omada-26.04]')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: >-
+          ${{ fromJSON(
+            (inputs.test_2604 || startsWith(github.event.head_commit.message, '[omada-26.04]')) && '["26.04"]' ||
+            github.event_name == 'workflow_dispatch' && '["beta-latest"]' ||
+            '["beta-latest","26.04"]'
+          ) }}
+    runs-on: ${{ matrix.tag == '26.04' && 'ubuntu-26.04-arm' || 'ubuntu-24.04-arm' }}
 
     permissions:
       contents: read
@@ -28,22 +35,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-
-      - name: Prepare Ubuntu 26.04 build and runtime stages
-        if: env.TEST_2604 == 'true'
-        run: |
-          sed 's|mbentley/ubuntu:24.04|ubuntu:26.04|g' Dockerfile > Dockerfile.2604
-          test "$(grep -c 'ubuntu:26.04' Dockerfile.2604)" -eq 2
-          # Resolute's MongoDB 8.0 ARM64 index lacks mongodb-org-server.
-          sed -i -E 's|https://repo.mongodb.org/apt/ubuntu .*/mongodb-org/8.0 multiverse|https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse|' install-deps.sh
-          grep -q 'noble/mongodb-org/8.0' install-deps.sh
-          # Pin the independent test build without changing the regular beta source.
-          sed -i 's|^if \(.*INSTALL_VER.*beta-.*; then\)$|if [ "${INSTALL_VER}" = "beta-6.4.0.55" ]; then\n    OMADA_URL="https://static.tp-link.com/upload/beta/2026/202612/20261224/Omada_Network_Application_v6.4.0.55_linux_x64_20261222162142.tar.gz"\nelif \1|' install-omada.sh
-          grep -Fq 'https://static.tp-link.com/upload/beta/2026/202612/20261224/Omada_Network_Application_v6.4.0.55_linux_x64_20261222162142.tar.gz' install-omada.sh
-          bash -n install-omada.sh
-          echo >> Dockerfile.2604
-          echo 'RUN grep -Fx "6.4.0.55" /opt/tplink/EAPController/IMAGE_OMADA_VER.txt' >> Dockerfile.2604
-          echo 'RUN mongod --version && java -version' >> Dockerfile.2604
 
       - name: Log in to GHCR
         uses: docker/login-action@v4
@@ -62,12 +53,11 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ${{ env.TEST_2604 == 'true' && './Dockerfile.2604' || './Dockerfile' }}
+          file: ./Dockerfile
           pull: true
           no-cache: true
           push: true
           platforms: linux/amd64,linux/arm64
           build-args: |
-            INSTALL_VER=${{ env.TEST_2604 == 'true' && 'beta-6.4.0.55' || 'beta-6.4.0.53' }}
-          tags: |
-            ghcr.io/kid63/docker-omada-controller:${{ env.TEST_2604 == 'true' && '26.04' || 'beta-latest' }}
+            BASE=mbentley/ubuntu:${{ matrix.tag == '26.04' && '26.04' || '24.04' }}
+          tags: ghcr.io/kid63/docker-omada-controller:${{ matrix.tag }}
