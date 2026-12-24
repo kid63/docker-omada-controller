@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # rebased/repackaged base image that only updates existing packages
-ARG BASE=mbentley/ubuntu:24.04
+ARG BASE=mbentley/ubuntu:26.04
 
 # install version (major.minor or full version); OMADA_URL set in install-omada.sh
 ARG INSTALL_VER="6.4.0.53"
@@ -10,7 +10,7 @@ ARG INSTALL_VER="6.4.0.53"
 ARG DEPS_CACHE_SCOPE="${INSTALL_VER%.*.*}"
 
 # download and extract omada controller; the package isn't arch specific so this runs on the build platform
-FROM --platform=$BUILDPLATFORM mbentley/ubuntu:24.04 AS omada
+FROM --platform=$BUILDPLATFORM ${BASE} AS omada
 ARG INSTALL_VER
 ARG NO_MONGODB=false
 RUN --mount=type=bind,source=install-omada.sh,target=/install-omada.sh \
@@ -35,6 +35,7 @@ ARG DEPS_CACHE_SCOPE
 RUN --mount=type=bind,source=install-deps.sh,target=/install-deps.sh \
   --mount=type=bind,from=omada,source=/omada-major-minor-ver.txt,target=/omada-major-minor-ver.txt \
   /install-deps.sh
+RUN java -version && if [ "$NO_MONGODB" != true ]; then mongod --version; fi
 
 # copy all of /opt so the parent directories come from the stage too (keeps the layer reproducible)
 COPY --link --from=omada /opt /opt
@@ -42,6 +43,7 @@ COPY --link healthcheck.sh /healthcheck.sh
 COPY --link entrypoint-unified.sh /entrypoint.sh
 
 ARG INSTALL_VER
+RUN case "$INSTALL_VER" in *.*.*.*) grep -Fx "$INSTALL_VER" /opt/tplink/EAPController/IMAGE_OMADA_VER.txt ;; esac
 LABEL org.opencontainers.image.version="${INSTALL_VER}"
 
 # update Bouncy Castle libraries
