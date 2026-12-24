@@ -17,7 +17,7 @@ services:
       TZ: Europe/Berlin
       PUID: "508"
       PGID: "508"
-      MANAGE_HTTPS_PORT: "18043"
+      MANAGE_HTTPS_PORT: "8043"
       SHOW_SERVER_LOGS: "true"
       SHOW_MONGODB_LOGS: "false"
     volumes:
