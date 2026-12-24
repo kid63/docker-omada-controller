@@ -6,28 +6,14 @@ on:
       - beta-secfix
 
   workflow_dispatch:
-    inputs:
-      test_2604:
-        description: Build only the Ubuntu 26.04 test image
-        type: boolean
-        default: false
 
-env:
-  REGISTRY: ghcr.io
+concurrency:
+  group: omada-beta-secfix
+  cancel-in-progress: false
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        tag: >-
-          ${{ fromJSON(
-            (inputs.test_2604 || startsWith(github.event.head_commit.message, '[omada-26.04]')) && '["26.04"]' ||
-            github.event_name == 'workflow_dispatch' && '["beta-latest"]' ||
-            '["beta-latest","26.04"]'
-          ) }}
-    runs-on: ${{ matrix.tag == '26.04' && 'ubuntu-26.04-arm' || 'ubuntu-24.04-arm' }}
-
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
       packages: write
@@ -58,6 +44,6 @@ jobs:
           no-cache: true
           push: true
           platforms: linux/amd64,linux/arm64
-          build-args: |
-            BASE=mbentley/ubuntu:${{ matrix.tag == '26.04' && '26.04' || '24.04' }}
-          tags: ghcr.io/kid63/docker-omada-controller:${{ matrix.tag }}
+          tags: |
+            ghcr.io/kid63/docker-omada-controller:beta-latest
+            ghcr.io/kid63/docker-omada-controller:26.04
