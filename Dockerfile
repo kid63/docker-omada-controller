@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 
 # rebased/repackaged base image that only updates existing packages
-ARG BASE=mbentley/ubuntu:24.04
+ARG BASE=mbentley/ubuntu:26.04
 
 # install version (major.minor or full version); OMADA_URL set in install-omada.sh
-ARG INSTALL_VER="6.4.0.53"
+ARG INSTALL_VER="6.4.0.55"
 
 # cache scope for the dependencies: INSTALL_VER without the last two numbers (6.4.0.53 -> 6.4, beta-6.4.0.53 -> beta-6.4)
 ARG DEPS_CACHE_SCOPE="${INSTALL_VER%.*.*}"
