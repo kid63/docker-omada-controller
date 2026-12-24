@@ -1,5 +1,5 @@
 # Standalone Omada 6.4 beta test. In Dockhand, keep Git auto-deploy disabled.
-# HTTPS management only. No host networking, discovery or adoption ports.
+# Host networking exposes discovery and adoption. Stop other Omada controllers on this host first.
 services:
   omada-2604:
     image: ghcr.io/kid63/docker-omada-controller:26.04
@@ -12,8 +12,7 @@ services:
         hard: 8192
     labels:
       dockhand.update: "false"
-    ports:
-      - "18043:18043/tcp"
+    network_mode: host
     environment:
       TZ: Europe/Berlin
       PUID: "508"
