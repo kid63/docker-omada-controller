@@ -2,7 +2,7 @@
 # Host networking exposes discovery and adoption. Stop other Omada controllers on this host first.
 services:
   omada-2604:
-    image: ghcr.io/kid63/docker-omada-controller:beta
+    image: ghcr.io/kid63/docker-omada-controller:26.04
     container_name: omada-2604
     restart: unless-stopped
     stop_grace_period: 60s
