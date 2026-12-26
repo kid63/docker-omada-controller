@@ -249,11 +249,6 @@ upgrade org/apache/httpcomponents/client5 "$HTTPCLIENT5_VER" httpclient5
 # Jackson 2 and 3 coexist. Annotations have a separate version scheme.
 upgrade com/fasterxml/jackson/core "$JACKSON2_VER" jackson-core jackson-databind
 upgrade tools/jackson/core "$JACKSON3_VER" jackson-core jackson-databind
-# Keep the release image's existing floors for older upstream modules.
-upgrade org/springframework 6.2.19 spring-aop spring-beans spring-context spring-context-indexer spring-context-support spring-core spring-expression spring-jcl spring-messaging spring-tx spring-web spring-webmvc spring-websocket
-upgrade com/fasterxml/jackson/core 2.18.11 jackson-annotations jackson-core jackson-databind
-upgrade com/fasterxml/jackson/dataformat 2.18.11 jackson-dataformat-yaml
-upgrade com/fasterxml/jackson/datatype 2.18.11 jackson-datatype-jsr310
 PATCH_JARS
 
 WORKDIR /opt/tplink/EAPController/lib
