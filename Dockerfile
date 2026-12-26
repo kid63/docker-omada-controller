@@ -87,26 +87,6 @@ RUN set -eux; \
         wget -nv "https://repo1.maven.org/maven2/org/thymeleaf/thymeleaf/${THYMELEAF_VER}/thymeleaf-${THYMELEAF_VER}.jar"; \
     fi
 
-# update Tomcat
-# ensure minimum Tomcat version
-#ARG TOMCAT_VER="10.1.59"
-#RUN set -eux; \
-#    cd /opt/tplink/EAPController/lib; \
-#    CURRENT_VER="$(basename "$(ls tomcat-embed-core-*.jar | head -n1)" .jar | sed 's/^tomcat-embed-core-//')"; \
-#    if [ "$(printf '%s\n%s\n' "${TOMCAT_VER}" "${CURRENT_VER}" | sort -V | tail -n1)" = "${CURRENT_VER}" ]; then \
-#        echo "Tomcat ${CURRENT_VER} is already >= ${TOMCAT_VER}; keeping upstream version"; \
-#    else \
-#        rm -f tomcat-embed-core-*.jar \
-#              tomcat-embed-el-*.jar \
-#              tomcat-embed-jasper-*.jar \
-#              tomcat-embed-websocket-*.jar \
-#              tomcat-annotations-api-*.jar; \
-#        for artifact in tomcat-embed-core tomcat-embed-el tomcat-embed-jasper tomcat-embed-websocket; do \
-#            wget -nv "https://repo1.maven.org/maven2/org/apache/tomcat/embed/${artifact}/${TOMCAT_VER}/${artifact}-${TOMCAT_VER}.jar"; \
-#        done; \
-#        wget -nv "https://repo1.maven.org/maven2/org/apache/tomcat/tomcat-annotations-api/${TOMCAT_VER}/tomcat-annotations-api-${TOMCAT_VER}.jar"; \
-#    fi
-
 # update Netty libraries
 # ensure minimum Netty version
 ARG NETTY_VER="4.1.137.Final"
@@ -124,30 +104,6 @@ RUN set -eux; \
             rm -f "${old}"; \
         done; \
     fi
-
-# update Jackson
-ARG JACKSON_VER="2.18.11"
-RUN set -eux; \
-    cd /opt/tplink/EAPController/lib; \
-    for artifact in \
-        jackson-annotations \
-        jackson-core \
-        jackson-databind \
-        jackson-dataformat-yaml \
-        jackson-datatype-jsr310; do \
-        case "${artifact}" in \
-            jackson-annotations|jackson-core|jackson-databind) group="core" ;; \
-            jackson-dataformat-*) group="dataformat" ;; \
-            jackson-datatype-*) group="datatype" ;; \
-        esac; \
-        CURRENT_VER="$(basename "$(ls ${artifact}-*.jar | head -n1)" .jar | sed "s/^${artifact}-//")"; \
-        if [ "$(printf '%s\n%s\n' "${JACKSON_VER}" "${CURRENT_VER}" | sort -V | tail -n1)" = "${CURRENT_VER}" ]; then \
-            echo "${artifact} ${CURRENT_VER} is already >= ${JACKSON_VER}; keeping upstream version"; \
-        else \
-            rm -f "${artifact}-"*.jar; \
-            wget -nv "https://repo1.maven.org/maven2/com/fasterxml/jackson/${group}/${artifact}/${JACKSON_VER}/${artifact}-${JACKSON_VER}.jar"; \
-        fi; \
-    done
 
 # update LZ4
 ARG LZ4_VER="1.11.4"
@@ -191,32 +147,6 @@ RUN set -eux; \
         else \
             rm -f "${artifact}-"*.jar; \
             wget -nv "https://repo1.maven.org/maven2/org/apache/httpcomponents/core5/${artifact}/${HTTPCORE_VER}/${artifact}-${HTTPCORE_VER}.jar"; \
-        fi; \
-    done
-
-# update Spring Framework
-ARG SPRING_FRAMEWORK_VER="6.2.19"
-RUN set -eux; \
-    cd /opt/tplink/EAPController/lib; \
-    for artifact in \
-        spring-aop \
-        spring-beans \
-        spring-context \
-        spring-context-indexer \
-        spring-context-support \
-        spring-core \
-        spring-expression \
-        spring-messaging \
-        spring-tx \
-        spring-web \
-        spring-webmvc \
-        spring-websocket; do \
-        CURRENT_VER="$(basename "$(ls ${artifact}-*.jar | head -n1)" .jar | sed "s/^${artifact}-//")"; \
-        if [ "$(printf '%s\n%s\n' "${SPRING_FRAMEWORK_VER}" "${CURRENT_VER}" | sort -V | tail -n1)" = "${CURRENT_VER}" ]; then \
-            echo "${artifact} ${CURRENT_VER} is already >= ${SPRING_FRAMEWORK_VER}; keeping upstream version"; \
-        else \
-            rm -f "${artifact}-${CURRENT_VER}.jar"; \
-            wget -nv "https://repo1.maven.org/maven2/org/springframework/${artifact}/${SPRING_FRAMEWORK_VER}/${artifact}-${SPRING_FRAMEWORK_VER}.jar"; \
         fi; \
     done
 
@@ -283,12 +213,48 @@ RUN set -eux; \
         wget -nv "https://repo1.maven.org/maven2/org/apache/logging/log4j/${artifact}/${LOG4J_VER}/${artifact}-${LOG4J_VER}.jar"; \
     done
 
-# update Apache HttpClient 5
-ARG HTTPCLIENT5_VER="5.6.3"
-RUN set -eux; \
-    cd /opt/tplink/EAPController/lib; \
-    rm -f httpclient5-*.jar; \
-    wget -nv "https://repo1.maven.org/maven2/org/apache/httpcomponents/client5/httpclient5/${HTTPCLIENT5_VER}/httpclient5-${HTTPCLIENT5_VER}.jar"
+# Patch only installed modules in their own release line. Never add optional jars.
+ARG TOMCAT_VER="11.0.30"
+ARG SPRING_FRAMEWORK_VER="7.0.9"
+ARG HTTPCLIENT5_VER="5.6.4"
+ARG JACKSON2_VER="2.21.7"
+ARG JACKSON3_VER="3.1.7"
+RUN <<'PATCH_JARS'
+set -eu
+cd /opt/tplink/EAPController/lib
+upgrade() {
+    group=$1
+    target=$2
+    shift 2
+    for artifact in "$@"; do
+        for jar in "$artifact-${target%.*}."[0-9]*.jar; do
+            [ -f "$jar" ] || continue
+            current=${jar#"$artifact-"}
+            current=${current%.jar}
+            case "${current##*.}" in *[!0-9]*) continue ;; esac
+            dpkg --compare-versions "$current" lt "$target" || continue
+            next="$artifact-$target.jar"
+            echo "Updating $jar to $next"
+            wget -nv -O "$next.tmp" "https://repo.maven.apache.org/maven2/$group/$artifact/$target/$next"
+            test -s "$next.tmp"
+            mv "$next.tmp" "$next"
+            rm "$jar"
+        done
+    done
+}
+upgrade org/apache/tomcat/embed "$TOMCAT_VER" tomcat-embed-core tomcat-embed-el tomcat-embed-jasper tomcat-embed-websocket
+upgrade org/apache/tomcat "$TOMCAT_VER" tomcat-annotations-api
+upgrade org/springframework "$SPRING_FRAMEWORK_VER" spring-aop spring-aspects spring-beans spring-context spring-context-indexer spring-context-support spring-core spring-core-test spring-expression spring-instrument spring-jdbc spring-jms spring-messaging spring-orm spring-oxm spring-r2dbc spring-test spring-tx spring-web spring-webflux spring-webmvc spring-websocket
+upgrade org/apache/httpcomponents/client5 "$HTTPCLIENT5_VER" httpclient5
+# Jackson 2 and 3 coexist. Annotations have a separate version scheme.
+upgrade com/fasterxml/jackson/core "$JACKSON2_VER" jackson-core jackson-databind
+upgrade tools/jackson/core "$JACKSON3_VER" jackson-core jackson-databind
+# Keep the release image's existing floors for older upstream modules.
+upgrade org/springframework 6.2.19 spring-aop spring-beans spring-context spring-context-indexer spring-context-support spring-core spring-expression spring-jcl spring-messaging spring-tx spring-web spring-webmvc spring-websocket
+upgrade com/fasterxml/jackson/core 2.18.11 jackson-annotations jackson-core jackson-databind
+upgrade com/fasterxml/jackson/dataformat 2.18.11 jackson-dataformat-yaml
+upgrade com/fasterxml/jackson/datatype 2.18.11 jackson-datatype-jsr310
+PATCH_JARS
 
 WORKDIR /opt/tplink/EAPController/lib
 EXPOSE 8044 8088 8043 8843 19810/udp 27001/udp 29810/udp 29811 29812 29813 29814 29815 29816 29817
