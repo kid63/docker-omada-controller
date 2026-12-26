@@ -47,4 +47,3 @@ jobs:
           tags: |
             ghcr.io/kid63/docker-omada-controller:beta
             ghcr.io/kid63/docker-omada-controller:beta-latest
-            ghcr.io/kid63/docker-omada-controller:26.04
